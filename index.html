@@ -111,6 +111,7 @@ input,select{width:100%;padding:12px 13px;margin:7px 0;border-radius:12px;border
 <div id="popupOverlay" class="popupOverlay" onclick="if(event.target==this)cancelPopup()"><div class="popupBox"><div class="popupIcon" id="popupIcon">🔑</div><h3 id="popupTitle">Login Required</h3><p id="popupMsg">Please login or register first!</p><div id="popupActions"><button class="popupBtn" onclick="closePopup()">OK, Got It</button></div></div></div>
 <script>
 const $=id=>document.getElementById(id),SAVE_BASE='World_Conflicts_save_v3';
+window.addEventListener('error',e=>{alert('JS ERROR: '+e.message+' | Line: '+e.lineno);});
 const getUser=()=>localStorage.getItem('WC_session')||'guest',getSaveKey=()=>SAVE_BASE+'_'+getUser(),getLastSeenKey=()=>'WC_lastSeen_'+getUser();
 const touchLastSeen=()=>{try{localStorage.setItem(getLastSeenKey(),Date.now())}catch(e){}};
 const TILE_KM=0.5,SPEED_PER_KM={Infantry:60,Archer:50,Cavalry:20,Siege:120};
