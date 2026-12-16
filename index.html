@@ -155,8 +155,34 @@ function loadGame(){try{let d=JSON.parse(localStorage.getItem(getSaveKey())||'nu
 function hashPass(s){let h=0;for(let i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))>>>0;return 'h'+h.toString(16)}
 function getUsers(){try{return JSON.parse(localStorage.getItem('WC_users')||'{}')}catch(e){return{}}}
 function setMapFilter(f,btn){mapFilter=f;document.querySelectorAll('#mapFilter button').forEach(b=>b.classList.toggle('active',b.dataset.filter===f));buildMap()}function switchToUser(n,isFreshLogin){defaultState();offlineAlreadyApplied=false;let ok=loadGame();if(!ok||!Object.keys(worldData).length)genWorld();seedMarket();let off=null,fin=[],tr=[];if(isFreshLogin){off=applyOfflineProgress();if(off&&off.capped>0){fin=processOfflineQueues(off.capped);tr=processOfflineMarket(off.capped);saveGame();offlineAlreadyApplied=true}}else if(offlineResult&&!offlineAlreadyApplied){off=offlineResult;if(off.capped>0){fin=processOfflineQueues(off.capped);tr=processOfflineMarket(off.capped);saveGame();offlineAlreadyApplied=true}}$('villageName').innerText=n+"'s Village";$('heroName').innerText=n;buildMap();update();renderMini();renderMarket();renderWeather();updateBadge();updateCollectBtn();if(off&&off.capped>0){let g=off.gain;let msg='Welcome back! Away '+formatOfflineTime(off.elapsedSec)+' (capped 8h).\n\nResources: Wood +'+g.wood+' Clay +'+g.clay+' Iron +'+g.iron+' Crop +'+g.crop+' (upkeep -'+(off.upkeepTotal||0)+')';if(fin.length)msg+='\n\nFinished: '+fin.join(', ');if(tr.length)msg+='\n\nMarket offline: '+tr.slice(0,5).join(', ');setTimeout(()=>showPopup(msg,'Welcome Back!','🏰'),600)}}
-function register(btn){let n=$('uname').value.trim(),p=$('upass').value;if(n.length<3)return setBtn(btn,'Username min 3',2500);if(p.length<4)return setBtn(btn,'Password min 4',2500);let u=getUsers();if(u[n])return setBtn(btn,'Username already exists',2500);u[n]={pass:hashPass(p),created:Date.now()};localStorage.setItem('WC_users',JSON.stringify(u));localStorage.setItem('World_Conflicts_user',n);localStorage.setItem('WC_session',n);touchLastSeen();setBtn(btn,'Account created! Welcome, '+n,2500);updateAuthUI();switchToUser(n,false);show('building')}
-function login(btn){let n=$('uname').value.trim(),p=$('upass').value;if(!n||!p)return setBtn(btn,'Enter username & password',2500);let u=getUsers();if(!u[n])return setBtn(btn,'Username not found - Create account first',2500);if(u[n].pass!==hashPass(p))return setBtn(btn,'Wrong password',2500);localStorage.setItem('World_Conflicts_user',n);localStorage.setItem('WC_session',n);setBtn(btn,'Welcome back, '+n+'!',2500);updateAuthUI();switchToUser(n,true);show('building')}
+function register(btn){
+  try{
+    let n=$('uname').value.trim(),p=$('upass').value;
+    alert('Register ditekan. User: '+n);
+    if(n.length<3)return alert('Username min 3');
+    if(p.length<4)return alert('Password min 4');
+    let u=getUsers();
+    if(u[n])return alert('Username sudah wujud, try Login');
+    u[n]={pass:hashPass(p),created:Date.now()};
+    localStorage.setItem('WC_users',JSON.stringify(u));
+    localStorage.setItem('WC_session',n);
+    alert('Account siap! Masuk game...');
+    updateAuthUI(); switchToUser(n,false); show('building');
+  }catch(e){ alert('REGISTER ERROR: '+e.message); }
+}
+function login(btn){
+  try{
+    let n=$('uname').value.trim(),p=$('upass').value;
+    alert('Login ditekan. User: '+n);
+    if(!n||!p)return alert('Isi username & password dulu');
+    let u=getUsers();
+    if(!u[n])return alert('Username tak jumpa. Tekan Create dulu.');
+    if(u[n].pass!==hashPass(p))return alert('Password salah');
+    localStorage.setItem('WC_session',n);
+    alert('Login ok! Masuk game...');
+    updateAuthUI(); switchToUser(n,true); show('building');
+  }catch(e){ alert('LOGIN ERROR: '+e.message); }
+}function login(btn){let n=$('uname').value.trim(),p=$('upass').value;if(!n||!p)return setBtn(btn,'Enter username & password',2500);let u=getUsers();if(!u[n])return setBtn(btn,'Username not found - Create account first',2500);if(u[n].pass!==hashPass(p))return setBtn(btn,'Wrong password',2500);localStorage.setItem('World_Conflicts_user',n);localStorage.setItem('WC_session',n);setBtn(btn,'Welcome back, '+n+'!',2500);updateAuthUI();switchToUser(n,true);show('building')}
 function logout(btn){let cur=localStorage.getItem('WC_session');if(cur){try{localStorage.setItem('WC_lastSeen_'+cur,Date.now())}catch(e){}saveGame();offlineAlreadyApplied=false}localStorage.removeItem('WC_session');try{localStorage.setItem('WC_lastPage','landing')}catch(e){}$('uname').value='';$('upass').value='';if(btn)setBtn(btn,'Logged out - Progress Saved',2500);updateAuthUI();defaultState();if(!Object.keys(worldData).length)genWorld();seedMarket();buildMap();update(false);renderWeather();show('landing')}
 function updateAuthUI(){let sess=localStorage.getItem('WC_session');let w=$('authWelcome');if(w)w.innerText=sess?('Logged in as: '+sess):'Not logged in. Please register or login.';let lo=$('landingLoggedOut'),li=$('landingLoggedIn'),lw=$('landingWelcome');if(sess){if(lo)lo.style.display='none';if(li)li.style.display='block';if(lw)lw.innerText='Welcome back, '+sess+'!'}else{if(lo)lo.style.display='block';if(li)li.style.display='none'}renderHomeAccount()}
 function renderHomeAccount(){let sess=localStorage.getItem('WC_session'),box=$('homeAccountBox');if(!box)return;box.innerHTML=sess?`<p class="small">Logged in as: <b style="color:#facc15">${sess}</b></p><button class="btn btnD" style="margin-top:8px" onclick="logout(this)">Logout</button>`:`<button class="btn btnG" onclick="show('landing')">Login / Create Account</button>`}
