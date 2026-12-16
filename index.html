@@ -114,6 +114,7 @@ input:focus,select:focus{border-color:var(--gold)}
 /* === LOGIC SAMA MACAM FILE ASAL KAU — COPY PASTE DARI FILE LAMA KAU KE SINI === */
 /* Penting: JS kau yang asal tu paste penuh dalam <script> ni, */
 /* Cuma tukar 2 function ni supaya ikut UI baru: */
+const $=id=>document.getElementById(id),SAVE_BASE='World_Conflicts_save_v3';  
 const getUser=()=>localStorage.getItem('WC_session')||'guest',getSaveKey=()=>SAVE_BASE+'_'+getUser(),getLastSeenKey=()=>'WC_lastSeen_'+getUser();
 const touchLastSeen=()=>{try{localStorage.setItem(getLastSeenKey(),Date.now())}catch(e){}};
 const TILE_KM=0.5,SPEED_PER_KM={Infantry:60,Archer:50,Cavalry:20,Siege:120};
